@@ -1,0 +1,28 @@
+name: EXAMPLE PUBLISH WEBSITE
+
+on:
+  push:
+    branches:
+      - prod
+jobs:
+  web-deploy:
+    name: 🚀 Deploy Website Every Commit
+    runs-on: ubuntu-latest
+    steps:
+    - name: 🚚 Get Latest Code
+      uses: actions/checkout@v3
+    
+    - name: 📂 Deploy to Server
+      uses: easingthemes/ssh-deploy@main
+      with:
+        SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
+        REMOTE_HOST: ${{ secrets.REMOTE_HOST }} # Recommended to use a secret
+        REMOTE_USER: ${{ secrets.SSH_USER }}
+        TARGET: /var/www/html/ # Update this to your actual deployment path
+        EXCLUDE: ".git*, .github/, node_modules/, *.log, .logs/"
+        SCRIPT_BEFORE: |
+          whoami
+          ls -la
+        SCRIPT_AFTER: |
+          echo "✅ Deployment completed successfully!"
+          ls -la 
